@@ -1,0 +1,8 @@
+name = "stardew-crops-proxy"
+main = "index.js"
+compatibility_date = "2026-11-01"
+
+# Only these paths on iestin.com go through the Worker; the rest of the site is untouched.
+routes = [
+  { pattern = "iestin.com/p/stardew-crops*", zone_name = "iestin.com" },
+]

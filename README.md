@@ -20,6 +20,12 @@ npm run build   # production build in dist/
 
 Built with Svelte 5, TypeScript and Vite.
 
+## Deployment
+
+- Every push to `main` is type-checked, tested, built and deployed to GitHub Pages
+  (`iestin.github.io/stardew-crops/`) by `.github/workflows/deploy.yml`.
+- A Cloudflare Worker serves that at `iestin.com/p/stardew-crops/`; see [`worker/`](worker/README.md).
+
 ## License
 
 Free to use, share and modify for **non-commercial** purposes under the
