@@ -74,3 +74,38 @@ export interface CustomTable {
   tiller: boolean
   rows: CustomRow[]
 }
+
+export interface FruitTree {
+  id: string
+  name: string
+  /** The season it fruits in outdoors. */
+  season: Season
+  /** Gold for one sapling; 0 when it's bought with something other than gold. */
+  saplingPrice: number
+  saplingSource: 'pierre' | 'islandTrader'
+  /** Base (normal quality) sell price per fruit. */
+  fruitPrice: number
+  note?: string
+}
+
+export interface TreePlanting {
+  tree: FruitTree
+  plantSeason: Season
+  /** Day of the season the sapling goes in, 1-28. */
+  plantDay: number
+  trees: number
+  /** Greenhouse or Ginger Island: fruits every season. */
+  everySeason: boolean
+  tiller: boolean
+  /** How long to count, from the planting day. */
+  years: number
+}
+
+export interface TreeResult {
+  fruit: number
+  /** Fruit in the first season it produces, which depends on the planting day. */
+  firstSeasonFruit: number
+  cost: number
+  revenue: number
+  profit: number
+}
