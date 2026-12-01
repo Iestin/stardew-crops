@@ -3,6 +3,7 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [svelte()],
-  // The app lives at iestin.com/p/stardew-crops/, so asset URLs need this prefix.
-  base: '/p/stardew-crops/',
+  // Relative asset URLs, so one build works both at iestin.github.io/stardew-crops/
+  // and behind the Cloudflare Worker at iestin.com/p/stardew-crops/.
+  base: './',
 })
