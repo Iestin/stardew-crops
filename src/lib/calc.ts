@@ -4,7 +4,10 @@ export const DAYS_PER_SEASON = 28
 
 const SEASON_ORDER: Season[] = ['spring', 'summer', 'fall', 'winter']
 
-const FERTILIZER_SPEED: Record<Fertilizer, number> = {
+/** No crops grow outdoors in winter. */
+export const GROWING_SEASONS: Season[] = ['spring', 'summer', 'fall']
+
+export const FERTILIZER_SPEED: Record<Fertilizer, number> = {
   none: 0,
   speedGro: 0.1,
   deluxeSpeedGro: 0.25,

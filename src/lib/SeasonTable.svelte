@@ -2,7 +2,7 @@
   import { crops } from '../data/crops'
   import { calculate, DAYS_PER_SEASON, lastHarvestDay } from './calc'
   import { capitalize, gold } from './format'
-  import { SEED_SOURCE_LABELS } from './seedSources'
+  import { SEED_SOURCE_LABELS } from './labels'
   import type { Crop, Modifiers, PlantingResult, Season, SeedSource } from './types'
 
   let { season }: { season: Season } = $props()

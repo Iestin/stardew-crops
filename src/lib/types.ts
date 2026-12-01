@@ -55,3 +55,22 @@ export interface PlantingResult {
   revenue: number
   profit: number
 }
+
+/** One line in a custom table. Professions live on the table, since they're per farmer. */
+export interface CustomRow {
+  id: string
+  cropId: string
+  season: Season
+  plantDay: number
+  plots: number
+  fertilizer: Fertilizer
+  seedSource?: SeedSource
+}
+
+export interface CustomTable {
+  id: string
+  name: string
+  agriculturist: boolean
+  tiller: boolean
+  rows: CustomRow[]
+}

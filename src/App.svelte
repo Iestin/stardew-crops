@@ -1,11 +1,13 @@
 <script lang="ts">
+  import CustomTables from './lib/CustomTables.svelte'
   import SeasonTable from './lib/SeasonTable.svelte'
+  import { GROWING_SEASONS } from './lib/calc'
   import { capitalize } from './lib/format'
   import type { Season } from './lib/types'
 
-  // No crops grow outdoors in winter, so it gets no table.
-  const seasons: Season[] = ['spring', 'summer', 'fall']
-  let activeSeason: Season = $state('spring')
+  const seasons = GROWING_SEASONS
+  type View = Season | 'custom'
+  let activeView: View = $state('spring')
 </script>
 
 <main>
@@ -15,16 +17,29 @@
     {#each seasons as season}
       <button
         role="tab"
-        aria-selected={activeSeason === season}
-        class:active={activeSeason === season}
-        onclick={() => (activeSeason = season)}
+        aria-selected={activeView === season}
+        class:active={activeView === season}
+        onclick={() => (activeView = season)}
       >
         {capitalize(season)}
       </button>
     {/each}
+    <button
+      role="tab"
+      class="custom"
+      aria-selected={activeView === 'custom'}
+      class:active={activeView === 'custom'}
+      onclick={() => (activeView = 'custom')}
+    >
+      My tables
+    </button>
   </div>
 
-  <SeasonTable season={activeSeason} />
+  {#if activeView === 'custom'}
+    <CustomTables />
+  {:else}
+    <SeasonTable season={activeView} />
+  {/if}
 </main>
 
 <style>
@@ -47,6 +62,10 @@
     color: inherit;
     font: inherit;
     cursor: pointer;
+  }
+
+  .tabs .custom {
+    margin-left: auto;
   }
 
   .tabs button.active {

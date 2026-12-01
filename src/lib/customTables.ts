@@ -1,0 +1,118 @@
+import { crops } from '../data/crops'
+import { DAYS_PER_SEASON, FERTILIZER_SPEED } from './calc'
+import type { Crop, CustomRow, CustomTable, Fertilizer, Planting } from './types'
+
+export const STORAGE_KEY = 'stardew-crops/custom-tables'
+/** Bump this if the saved shape changes, so old saves can be migrated instead of misread. */
+const STORAGE_VERSION = 1
+
+export const MAX_PLOTS = 9999
+
+export function cropById(id: string): Crop | undefined {
+  return crops.find((crop) => crop.id === id)
+}
+
+export function newTable(name: string): CustomTable {
+  return { id: crypto.randomUUID(), name, agriculturist: false, tiller: false, rows: [] }
+}
+
+export function newRow(season: CustomRow['season'] = 'spring'): CustomRow {
+  const crop = crops.find((c) => c.seasons.includes(season)) ?? crops[0]
+  return { id: crypto.randomUUID(), cropId: crop.id, season, plantDay: 1, plots: 10, fertilizer: 'none' }
+}
+
+/** Turns a saved row into the input `calculate` expects. Returns null if the crop no longer exists. */
+export function toPlanting(row: CustomRow, table: CustomTable): Planting | null {
+  const crop = cropById(row.cropId)
+  if (!crop) return null
+  return {
+    crop,
+    season: row.season,
+    plantDay: row.plantDay,
+    plots: row.plots,
+    seedSource: row.seedSource,
+    modifiers: { fertilizer: row.fertilizer, agriculturist: table.agriculturist, tiller: table.tiller },
+  }
+}
+
+/** Rounds and limits a number typed into an input; NaN (empty box) becomes `min`. */
+export function clampWhole(value: number, min: number, max: number): number {
+  if (Number.isNaN(value)) return min
+  return Math.min(max, Math.max(min, Math.round(value)))
+}
+
+export function serializeTables(tables: CustomTable[]): string {
+  return JSON.stringify({ version: STORAGE_VERSION, tables })
+}
+
+/**
+ * Reads saved tables back, dropping anything that doesn't fit the current data.
+ *
+ * localStorage can hold anything (old versions, hand edits, a crop that was removed),
+ * so every field is checked instead of trusted.
+ */
+export function parseTables(json: string | null): CustomTable[] {
+  if (!json) return []
+  let data: unknown
+  try {
+    data = JSON.parse(json)
+  } catch {
+    return []
+  }
+  if (!isObject(data) || data.version !== STORAGE_VERSION || !Array.isArray(data.tables)) return []
+
+  return data.tables.filter(isObject).flatMap((table) => {
+    if (typeof table.id !== 'string' || typeof table.name !== 'string' || !Array.isArray(table.rows)) {
+      return []
+    }
+    return [
+      {
+        id: table.id,
+        name: table.name,
+        agriculturist: table.agriculturist === true,
+        tiller: table.tiller === true,
+        rows: table.rows.filter(isObject).flatMap(parseRow),
+      },
+    ]
+  })
+}
+
+function parseRow(row: Record<string, unknown>): CustomRow[] {
+  const crop = typeof row.cropId === 'string' ? cropById(row.cropId) : undefined
+  if (!crop || typeof row.id !== 'string') return []
+  if (!crop.seasons.includes(row.season as CustomRow['season'])) return []
+  if (typeof row.plantDay !== 'number' || typeof row.plots !== 'number') return []
+  if (!(typeof row.fertilizer === 'string' && row.fertilizer in FERTILIZER_SPEED)) return []
+
+  const parsed: CustomRow = {
+    id: row.id,
+    cropId: crop.id,
+    season: row.season as CustomRow['season'],
+    plantDay: clampWhole(row.plantDay, 1, DAYS_PER_SEASON),
+    plots: clampWhole(row.plots, 1, MAX_PLOTS),
+    fertilizer: row.fertilizer as Fertilizer,
+  }
+  const source = crop.seedSources.find((option) => option.source === row.seedSource)
+  if (source) parsed.seedSource = source.source
+  return [parsed]
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+export function loadTables(): CustomTable[] {
+  try {
+    return parseTables(localStorage.getItem(STORAGE_KEY))
+  } catch {
+    return [] // storage blocked (private mode, disabled cookies)
+  }
+}
+
+export function saveTables(tables: CustomTable[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, serializeTables(tables))
+  } catch {
+    // Storage full or blocked: the app still works, it just won't remember.
+  }
+}
