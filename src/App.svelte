@@ -2,7 +2,7 @@
   import CustomTables from './lib/CustomTables.svelte'
   import PixelIcon from './lib/PixelIcon.svelte'
   import SeasonTable from './lib/SeasonTable.svelte'
-  import { FLOWER, LEAF, NOTEBOOK, SUN, type PixelArt } from './lib/pixelArt'
+  import { FLOWER, LEAF, NOTEBOOK, SUN, TREE_PALETTES, TREE_ROWS, type PixelArt } from './lib/pixelArt'
   import type { Season } from './lib/types'
 
   type View = Season | 'custom'
@@ -14,8 +14,13 @@
     { id: 'custom', label: 'My tables', icon: NOTEBOOK, accent: '#9cc6e6' },
   ]
 
-  let activeView: View = $state('spring')
+  let activeView = $state<View>('spring')
   let accent = $derived(views.find((view) => view.id === activeView)!.accent)
+  // Trees follow the season tab; on "My tables" they stay summer green.
+  let tree: PixelArt = $derived({
+    rows: TREE_ROWS,
+    palette: TREE_PALETTES[activeView === 'spring' || activeView === 'fall' ? activeView : 'summer'],
+  })
 </script>
 
 <main style:--accent={accent}>
@@ -49,6 +54,13 @@
 </main>
 
 <footer class="ground">
+  <!-- Decorative trees standing on the grass. -->
+  <div class="trees" aria-hidden="true">
+    <span class="tree left-1"><PixelIcon art={tree} size={96} /></span>
+    <span class="tree left-2"><PixelIcon art={tree} size={64} /></span>
+    <span class="tree right-1"><PixelIcon art={tree} size={112} /></span>
+    <span class="tree right-2"><PixelIcon art={tree} size={72} /></span>
+  </div>
   <p>
     Fan-made. Not affiliated with ConcernedApe. ·
     <a href="https://github.com/Iestin/stardew-crops">Source</a>
@@ -130,7 +142,7 @@
   }
 
   .ground {
-    margin-top: 40px;
+    margin-top: 130px; /* room for the trees to stand in the sky above the grass */
     padding: 22px 16px 18px;
     text-align: center;
     color: var(--cream);
@@ -158,6 +170,45 @@
 
   .ground p {
     margin: 0;
+  }
+
+  .tree {
+    position: absolute;
+    bottom: calc(100% - 12px); /* trunks sink into the grass */
+    display: flex;
+  }
+
+  .left-1 {
+    left: 3%;
+  }
+
+  .left-2 {
+    left: calc(3% + 84px);
+  }
+
+  .right-1 {
+    right: 4%;
+  }
+
+  .right-2 {
+    right: calc(4% + 100px);
+  }
+
+  @media (max-width: 600px) {
+    .ground {
+      margin-top: 100px;
+    }
+
+    .left-2,
+    .right-2 {
+      display: none;
+    }
+
+    /* Smaller trees so they don't bump into the table frame. */
+    .tree :global(svg) {
+      width: 64px;
+      height: auto;
+    }
   }
 
   .ground a {
