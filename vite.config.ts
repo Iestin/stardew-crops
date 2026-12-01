@@ -3,6 +3,6 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [svelte()],
-  // GitHub Pages serves project sites from /<repo-name>/, so asset URLs need this prefix.
-  base: '/stardew-crops/',
+  // The app lives at iestin.com/p/stardew-crops/, so asset URLs need this prefix.
+  base: '/p/stardew-crops/',
 })
