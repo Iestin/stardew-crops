@@ -1,9 +1,32 @@
 :root {
   font-family: system-ui, sans-serif;
   color-scheme: light dark;
+  --bg: #fbfaf6;
+  --text: #1f2421;
+  --surface: #f0eee6;
+  --border: #dcd8cc;
+  --muted: #6b6f69;
+  --accent: #4a7c3a;
+  --gain: #2f7a2a;
+  --loss: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1c1a;
+    --text: #e6e6e1;
+    --surface: #252825;
+    --border: #3a3e3a;
+    --muted: #9a9e98;
+    --accent: #5c9a48;
+    --gain: #7cc96e;
+    --loss: #f2867d;
+  }
 }
 
 body {
   margin: 0;
   padding: 16px;
+  background: var(--bg);
+  color: var(--text);
 }

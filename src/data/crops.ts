@@ -1,6 +1,6 @@
 import type { Crop } from '../lib/types'
 
-export const crops = [
+export const crops: Crop[] = [
   // Spring
   { id: 'blue-jazz', name: 'Blue Jazz', seasons: ['spring'], growthDays: 7, regrowDays: null, seedPrice: 30, sellPrice: 50, yieldPerHarvest: 1, seedSource: 'pierre' },
   { id: 'cauliflower', name: 'Cauliflower', seasons: ['spring'], growthDays: 12, regrowDays: null, seedPrice: 80, sellPrice: 175, yieldPerHarvest: 1, seedSource: 'pierre' },
@@ -41,4 +41,4 @@ export const crops = [
   { id: 'grape', name: 'Grape', seasons: ['fall'], growthDays: 10, regrowDays: 3, seedPrice: 60, sellPrice: 80, yieldPerHarvest: 1, seedSource: 'pierre' },
   { id: 'pumpkin', name: 'Pumpkin', seasons: ['fall'], growthDays: 13, regrowDays: null, seedPrice: 100, sellPrice: 320, yieldPerHarvest: 1, seedSource: 'pierre' },
   { id: 'yam', name: 'Yam', seasons: ['fall'], growthDays: 10, regrowDays: null, seedPrice: 60, sellPrice: 160, yieldPerHarvest: 1, seedSource: 'pierre' },
-] satisfies Crop[]
+]
