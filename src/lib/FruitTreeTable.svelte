@@ -4,7 +4,7 @@
   import PixelIcon from './PixelIcon.svelte'
   import { DAYS_PER_SEASON } from './calc'
   import { clampWhole } from './customTables'
-  import { capitalize } from './format'
+  import { capitalize, count } from './format'
   import { TREE_PALETTES, TREE_ROWS } from './pixelArt'
   import { calculateTree, dateAfter, fruitPrice, paybackDays, seasonBefore } from './trees'
   import type { GrowingSeason, TreePlanting } from './types'
@@ -110,7 +110,7 @@
             </td>
             <td class="number"><Gold amount={row.tree.fruitPrice} /></td>
             <td class="number"><Gold amount={row.perSeason} /></td>
-            <td class="number">{row.result.firstSeasonFruit} fruit</td>
+            <td class="number">{count(row.result.firstSeasonFruit)} fruit</td>
             <td>
               {#if row.payback === 0}
                 Free sapling

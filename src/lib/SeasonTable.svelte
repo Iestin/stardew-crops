@@ -2,7 +2,7 @@
   import { crops } from '../data/crops'
   import { calculate, DAYS_PER_SEASON, lastHarvestDay } from './calc'
   import Gold from './Gold.svelte'
-  import { capitalize, gold } from './format'
+  import { capitalize, count, gold } from './format'
   import { SEED_SOURCE_LABELS } from './labels'
   import type { Crop, Modifiers, PlantingResult, Season, SeedSource } from './types'
 
@@ -133,6 +133,8 @@
               >
                 {#if column.money && typeof value === 'number'}
                   <Gold amount={value} />
+                {:else if typeof value === 'number'}
+                  {count(value)}
                 {:else}
                   {value}
                 {/if}

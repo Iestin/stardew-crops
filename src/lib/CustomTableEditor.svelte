@@ -14,7 +14,7 @@
     toTreePlanting,
   } from './customTables'
   import Gold from './Gold.svelte'
-  import { capitalize, gold } from './format'
+  import { capitalize, count, gold } from './format'
   import { FERTILIZER_LABELS, SEED_SOURCE_LABELS } from './labels'
   import { calculateTree, dateAfter, paybackDays } from './trees'
   import type { CustomRow, CustomTable, Fertilizer, Season, SeedSource } from './types'
@@ -337,7 +337,7 @@
               <td class="center">
                 <input type="checkbox" aria-label="In greenhouse" bind:checked={row.everySeason} />
               </td>
-              <td class="number" class:loss={result?.fruit === 0}>{result?.fruit}</td>
+              <td class="number" class:loss={result?.fruit === 0}>{count(result?.fruit ?? 0)}</td>
               <td class="number"><Gold amount={result?.cost ?? 0} /></td>
               <td class="number"><Gold amount={result?.revenue ?? 0} /></td>
               <td
