@@ -17,3 +17,32 @@ export interface Crop {
   seedSource: SeedSource
   note?: string
 }
+
+export type Fertilizer = 'none' | 'speedGro' | 'deluxeSpeedGro' | 'hyperSpeedGro'
+
+export interface Modifiers {
+  fertilizer: Fertilizer
+  /** Farming level 10 profession: crops grow 10% faster. */
+  agriculturist: boolean
+  /** Farming level 5 profession: crops sell for 10% more. */
+  tiller: boolean
+}
+
+export interface Planting {
+  crop: Crop
+  season: Season
+  /** Day of the season the seeds go in, 1-28. */
+  plantDay: number
+  plots: number
+  modifiers: Modifiers
+}
+
+export interface PlantingResult {
+  growthDays: number
+  harvests: number
+  seedsBought: number
+  itemsHarvested: number
+  cost: number
+  revenue: number
+  profit: number
+}
