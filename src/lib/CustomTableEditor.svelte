@@ -2,6 +2,7 @@
   import { crops } from '../data/crops'
   import { calculate, DAYS_PER_SEASON, FERTILIZER_SPEED, GROWING_SEASONS } from './calc'
   import { clampWhole, cropById, MAX_PLOTS, newRow, toPlanting } from './customTables'
+  import Gold from './Gold.svelte'
   import { capitalize, gold } from './format'
   import { FERTILIZER_LABELS, SEED_SOURCE_LABELS } from './labels'
   import type { CustomRow, CustomTable, Fertilizer, Season, SeedSource } from './types'
@@ -65,17 +66,17 @@
 {#if table.rows.length > 0}
   <!-- Totals up top too, so they're visible without scrolling the wide table sideways. -->
   <dl class="summary">
-    <div><dt>Cost</dt><dd>{gold(totals.cost)}</dd></div>
-    <div><dt>Revenue</dt><dd>{gold(totals.revenue)}</dd></div>
+    <div><dt>Cost</dt><dd><Gold amount={totals.cost} /></dd></div>
+    <div><dt>Revenue</dt><dd><Gold amount={totals.revenue} /></dd></div>
     <div>
       <dt>Profit</dt>
-      <dd class:gain={totals.profit > 0} class:loss={totals.profit < 0}>{gold(totals.profit)}</dd>
+      <dd class:gain={totals.profit > 0} class:loss={totals.profit < 0}><Gold amount={totals.profit} /></dd>
     </div>
   </dl>
 {/if}
 
 <div class="scroll">
-  <table>
+  <table class="ledger">
     <thead>
       <tr>
         <th>Season</th>
@@ -167,14 +168,14 @@
           </td>
           <td class="number">{result?.growthDays}</td>
           <td class="number" class:loss={result?.harvests === 0}>{result?.harvests}</td>
-          <td class="number">{gold(result?.cost ?? 0)}</td>
-          <td class="number">{gold(result?.revenue ?? 0)}</td>
+          <td class="number"><Gold amount={result?.cost ?? 0} /></td>
+          <td class="number"><Gold amount={result?.revenue ?? 0} /></td>
           <td
             class="number profit"
             class:gain={(result?.profit ?? 0) > 0}
             class:loss={(result?.profit ?? 0) < 0}
           >
-            {gold(result?.profit ?? 0)}
+            <Gold amount={result?.profit ?? 0} />
           </td>
           <td>
             <button class="icon" aria-label="Remove {crop?.name ?? 'row'}" onclick={() => removeRow(row.id)}>
@@ -192,10 +193,10 @@
       <tfoot>
         <tr>
           <th colspan="8">Total</th>
-          <td class="number">{gold(totals.cost)}</td>
-          <td class="number">{gold(totals.revenue)}</td>
+          <td class="number"><Gold amount={totals.cost} /></td>
+          <td class="number"><Gold amount={totals.revenue} /></td>
           <td class="number profit" class:gain={totals.profit > 0} class:loss={totals.profit < 0}>
-            {gold(totals.profit)}
+            <Gold amount={totals.profit} />
           </td>
           <td></td>
         </tr>
@@ -211,20 +212,30 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 16px;
-    margin-bottom: 12px;
+    gap: 10px 18px;
+    margin-bottom: 16px;
   }
 
-  .name {
+  .settings label {
     display: flex;
     align-items: center;
     gap: 6px;
   }
 
+  /* Totals up top: three wooden-edged tiles. */
   .summary {
     display: flex;
-    gap: 24px;
-    margin: 0 0 12px;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 16px;
+  }
+
+  .summary div {
+    background: var(--field);
+    border: 3px solid var(--wood-dark);
+    box-shadow: inset -3px -3px 0 var(--parchment-dark);
+    padding: 6px 14px;
+    min-width: 8rem;
   }
 
   .summary dt {
@@ -234,52 +245,8 @@
 
   .summary dd {
     margin: 0;
-    font-size: 1.3em;
-    font-weight: 600;
-  }
-
-  .scroll {
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-  }
-
-  table {
-    border-collapse: collapse;
-    width: 100%;
-    white-space: nowrap;
-  }
-
-  th,
-  td {
-    padding: 6px 8px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-  }
-
-  thead th,
-  tfoot th,
-  tfoot td {
-    background: var(--surface);
-    font-weight: 600;
-  }
-
-  .number {
-    text-align: right;
-  }
-
-  .profit,
-  .gain,
-  .loss {
-    font-weight: 600;
-  }
-
-  .gain {
-    color: var(--gain);
-  }
-
-  .loss {
-    color: var(--loss);
+    font-size: 1.35em;
+    font-weight: 700;
   }
 
   .empty {
@@ -288,50 +255,32 @@
     padding: 20px;
   }
 
-  input,
-  select,
-  button {
-    font: inherit;
-    color: inherit;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 3px 6px;
-  }
-
   input[type='number'] {
-    width: 4.5em;
-  }
-
-  input[type='checkbox'] {
-    accent-color: var(--accent);
-  }
-
-  button {
-    cursor: pointer;
+    width: 3.2em;
   }
 
   .icon {
-    border: none;
-    background: none;
-    font-size: 1.2em;
-    color: var(--muted);
+    all: unset;
+    cursor: pointer;
+    font-size: 1.3em;
+    line-height: 1;
+    color: var(--loss);
+    padding: 0 4px;
+  }
+
+  .icon:focus-visible {
+    outline: 3px solid var(--focus);
   }
 
   .add {
-    margin-top: 8px;
+    margin-top: 12px;
   }
 
   .danger {
-    color: var(--loss);
     margin-left: auto;
-  }
-
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    background: #c4492f;
+    box-shadow:
+      inset -3px -3px 0 #8f2e1b,
+      inset 3px 3px 0 #e57a5c;
   }
 </style>

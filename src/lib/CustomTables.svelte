@@ -109,40 +109,35 @@
   .picker {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 12px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 3px dashed var(--parchment-dark);
   }
 
-  button,
-  .button {
-    font: inherit;
-    color: inherit;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 4px 12px;
-    cursor: pointer;
-  }
-
-  button.active {
-    border-color: var(--accent);
-    box-shadow: inset 0 0 0 1px var(--accent);
-    font-weight: 600;
+  /* The selected table takes the season-style accent, like the main tabs. */
+  .picker button.active {
+    background: var(--accent);
+    color: var(--wood-darkest);
+    text-shadow: 1px 1px 0 rgb(255 255 255 / 0.4);
+    box-shadow:
+      inset -3px -3px 0 rgb(0 0 0 / 0.2),
+      inset 3px 3px 0 rgb(255 255 255 / 0.4);
   }
 
   .new {
+    background: var(--field);
+    color: var(--wood-dark);
+    text-shadow: none;
     border-style: dashed;
+    box-shadow: none;
   }
 
   .file-actions {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     margin-left: auto;
-  }
-
-  button:disabled {
-    opacity: 0.5;
-    cursor: default;
   }
 
   .button input {
@@ -150,7 +145,8 @@
   }
 
   .message {
-    margin: 0 0 12px;
+    margin: 0 0 16px;
+    font-weight: 600;
     color: var(--gain);
   }
 
@@ -160,5 +156,7 @@
 
   .empty {
     color: var(--muted);
+    text-align: center;
+    padding: 24px 0;
   }
 </style>

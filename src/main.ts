@@ -1,4 +1,6 @@
 import { mount } from 'svelte'
+import '@fontsource/jersey-10'
+import '@fontsource/vt323'
 import './app.css'
 import App from './App.svelte'
 

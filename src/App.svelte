@@ -1,76 +1,172 @@
 <script lang="ts">
   import CustomTables from './lib/CustomTables.svelte'
+  import PixelIcon from './lib/PixelIcon.svelte'
   import SeasonTable from './lib/SeasonTable.svelte'
-  import { GROWING_SEASONS } from './lib/calc'
-  import { capitalize } from './lib/format'
+  import { FLOWER, LEAF, NOTEBOOK, SUN, type PixelArt } from './lib/pixelArt'
   import type { Season } from './lib/types'
 
-  const seasons = GROWING_SEASONS
   type View = Season | 'custom'
+
+  const views: { id: View; label: string; icon: PixelArt; accent: string }[] = [
+    { id: 'spring', label: 'Spring', icon: FLOWER, accent: '#78c043' },
+    { id: 'summer', label: 'Summer', icon: SUN, accent: '#f5c53a' },
+    { id: 'fall', label: 'Fall', icon: LEAF, accent: '#e8853a' },
+    { id: 'custom', label: 'My tables', icon: NOTEBOOK, accent: '#9cc6e6' },
+  ]
+
   let activeView: View = $state('spring')
+  let accent = $derived(views.find((view) => view.id === activeView)!.accent)
 </script>
 
-<main>
-  <h1>Stardew Crop Margins</h1>
+<main style:--accent={accent}>
+  <header class="sign">
+    <h1>Stardew Crop Margins</h1>
+    <p>Which crops are worth the seeds?</p>
+  </header>
 
   <div class="tabs" role="tablist">
-    {#each seasons as season}
+    {#each views as view}
       <button
         role="tab"
-        aria-selected={activeView === season}
-        class:active={activeView === season}
-        onclick={() => (activeView = season)}
+        aria-selected={activeView === view.id}
+        class:active={activeView === view.id}
+        class:custom={view.id === 'custom'}
+        onclick={() => (activeView = view.id)}
       >
-        {capitalize(season)}
+        <PixelIcon art={view.icon} size={20} />
+        {view.label}
       </button>
     {/each}
-    <button
-      role="tab"
-      class="custom"
-      aria-selected={activeView === 'custom'}
-      class:active={activeView === 'custom'}
-      onclick={() => (activeView = 'custom')}
-    >
-      My tables
-    </button>
   </div>
 
-  {#if activeView === 'custom'}
-    <CustomTables />
-  {:else}
-    <SeasonTable season={activeView} />
-  {/if}
+  <section class="panel">
+    {#if activeView === 'custom'}
+      <CustomTables />
+    {:else}
+      <SeasonTable season={activeView} />
+    {/if}
+  </section>
 </main>
+
+<footer class="ground">
+  <p>
+    Fan-made. Not affiliated with ConcernedApe. ·
+    <a href="https://github.com/Iestin/stardew-crops">Source</a>
+  </p>
+</footer>
 
 <style>
   main {
-    max-width: 1100px;
+    flex: 1; /* pushes the grass footer to the bottom on short pages */
+    width: 100%;
+    max-width: 1320px;
     margin: 0 auto;
+    padding: 24px 16px 0;
+  }
+
+  /* A wooden plank sign: horizontal boards drawn with a repeating gradient. */
+  .sign {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 24px;
+    padding: 14px 28px 12px;
+    text-align: center;
+    background: repeating-linear-gradient(
+      180deg,
+      var(--wood-light) 0 22px,
+      var(--wood) 22px 25px
+    );
+    border: 4px solid var(--wood-darkest);
+    box-shadow:
+      inset 0 3px 0 var(--wood-highlight),
+      0 6px 0 rgb(0 0 0 / 0.25);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 8vw, 3.4rem);
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    color: var(--cream);
+    text-shadow:
+      3px 3px 0 var(--wood-darkest),
+      -1px -1px 0 var(--wood-dark);
+  }
+
+  .sign p {
+    margin: 4px 0 0;
+    color: var(--cream);
+    text-shadow: 2px 2px 0 var(--wood-dark);
   }
 
   .tabs {
     display: flex;
-    gap: 4px;
-    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
   }
 
   .tabs button {
-    padding: 8px 16px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface);
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
   }
 
   .tabs .custom {
     margin-left: auto;
   }
 
+  /* The active tab takes the season's color and lifts up. */
   .tabs button.active {
     background: var(--accent);
-    border-color: var(--accent);
-    color: white;
+    color: var(--wood-darkest);
+    text-shadow: 1px 1px 0 rgb(255 255 255 / 0.4);
+    box-shadow:
+      inset -3px -3px 0 rgb(0 0 0 / 0.2),
+      inset 3px 3px 0 rgb(255 255 255 / 0.4);
+    transform: translateY(-3px);
+  }
+
+  .ground {
+    margin-top: 40px;
+    padding: 22px 16px 18px;
+    text-align: center;
+    color: var(--cream);
+    text-shadow: 2px 2px 0 rgb(0 0 0 / 0.4);
+    /* Grass on top of dirt; the jagged strip above is pixel grass tufts. */
+    background: linear-gradient(var(--grass) 0 14px, var(--grass-dark) 14px 20px, var(--dirt) 20px);
+    position: relative;
+  }
+
+  .ground::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -6px;
+    height: 6px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--grass) 0 6px,
+      transparent 6px 10px,
+      var(--grass) 10px 14px,
+      transparent 14px 22px
+    );
+  }
+
+  .ground p {
+    margin: 0;
+  }
+
+  .ground a {
+    color: var(--cream);
+  }
+
+  @media (max-width: 600px) {
+    .tabs .custom {
+      margin-left: 0;
+    }
   }
 </style>

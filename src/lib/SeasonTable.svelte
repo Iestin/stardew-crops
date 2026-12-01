@@ -1,6 +1,7 @@
 <script lang="ts">
   import { crops } from '../data/crops'
   import { calculate, DAYS_PER_SEASON, lastHarvestDay } from './calc'
+  import Gold from './Gold.svelte'
   import { capitalize, gold } from './format'
   import { SEED_SOURCE_LABELS } from './labels'
   import type { Crop, Modifiers, PlantingResult, Season, SeedSource } from './types'
@@ -19,6 +20,8 @@
 
   const columns: Column[] = [
     { label: 'Crop', value: (row) => row.crop.name },
+    // Right after Crop, so the number that matters most is visible without scrolling sideways.
+    { label: 'Profit', value: (row) => row.result.profit, money: true },
     { label: 'Growth', value: (row) => row.result.growthDays },
     { label: 'Regrowth', value: (row) => row.crop.regrowDays ?? '–' },
     { label: 'Harvests', value: (row) => row.result.harvests },
@@ -28,10 +31,9 @@
     { label: 'Sell price', value: (row) => row.crop.sellPrice, money: true },
     { label: 'Items', value: (row) => row.result.itemsHarvested },
     { label: 'Revenue', value: (row) => row.result.revenue, money: true },
-    { label: 'Profit', value: (row) => row.result.profit, money: true },
   ]
 
-  const PROFIT_COLUMN = columns.length - 1
+  const PROFIT_COLUMN = 1
   let sortColumn = $state(PROFIT_COLUMN)
   let sortDescending = $state(true)
 
@@ -84,7 +86,7 @@
 <p class="caption">{PLOTS} plots, planted on {capitalize(season)} 1, no fertilizer or professions.</p>
 
 <div class="scroll">
-  <table>
+  <table class="ledger">
     <thead>
       <tr>
         {#each columns as column, index}
@@ -129,7 +131,11 @@
                 class:loss={column === columns[PROFIT_COLUMN] && row.result.profit < 0}
                 class:gain={column === columns[PROFIT_COLUMN] && row.result.profit > 0}
               >
-                {column.money && typeof value === 'number' ? gold(value) : value}
+                {#if column.money && typeof value === 'number'}
+                  <Gold amount={value} />
+                {:else}
+                  {value}
+                {/if}
               </td>
             {/if}
           {/each}
@@ -142,48 +148,34 @@
 <style>
   .caption {
     color: var(--muted);
-    margin: 0 0 8px;
+    margin: 0 0 12px;
   }
 
-  /* Wide table scrolls sideways on phones instead of squashing. */
-  .scroll {
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-  }
-
-  table {
-    border-collapse: collapse;
-    width: 100%;
-    white-space: nowrap;
-  }
-
-  th,
-  td {
-    padding: 6px 10px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .number {
-    text-align: right;
-  }
-
-  thead th {
-    background: var(--surface);
-  }
-
+  /* Sort buttons look like plain header text, not wooden buttons. */
   thead button {
     all: unset;
     cursor: pointer;
-    font-weight: 600;
+  }
+
+  thead button:focus-visible {
+    outline: 3px solid var(--focus);
   }
 
   /* Keep the crop name visible while scrolling sideways. */
   th:first-child {
     position: sticky;
     left: 0;
-    background: var(--surface);
+    z-index: 1;
+  }
+
+  tbody th {
+    background: inherit;
+  }
+
+  tbody th small {
+    display: block;
+    font-size: 0.8em;
+    color: var(--muted);
   }
 
   /* On phones, let names and notes wrap so the number columns get the space. */
@@ -193,30 +185,5 @@
       min-width: 6rem;
       max-width: 8rem;
     }
-  }
-
-  tbody th small {
-    display: block;
-    font-weight: normal;
-    color: var(--muted);
-  }
-
-  select {
-    font: inherit;
-    color: inherit;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 2px 4px;
-  }
-
-  .gain {
-    color: var(--gain);
-    font-weight: 600;
-  }
-
-  .loss {
-    color: var(--loss);
-    font-weight: 600;
   }
 </style>
