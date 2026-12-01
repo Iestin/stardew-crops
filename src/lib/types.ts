@@ -1,5 +1,8 @@
 export type Season = 'spring' | 'summer' | 'fall' | 'winter'
 
+/** Seasons where crops grow outdoors. */
+export type GrowingSeason = Exclude<Season, 'winter'>
+
 export type SeedSource = 'pierre' | 'joja' | 'oasis' | 'travelingCart' | 'eggFestival' | 'found'
 
 export interface SeedOption {
@@ -79,7 +82,7 @@ export interface FruitTree {
   id: string
   name: string
   /** The season it fruits in outdoors. */
-  season: Season
+  season: GrowingSeason
   /** Gold for one sapling; 0 when it's bought with something other than gold. */
   saplingPrice: number
   saplingSource: 'pierre' | 'islandTrader'

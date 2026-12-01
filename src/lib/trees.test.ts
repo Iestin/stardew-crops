@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fruitTrees } from '../data/fruitTrees'
-import { calculateTree, fruitPrice, paybackDays, seasonBefore } from './trees'
+import { calculateTree, dateAfter, fruitPrice, paybackDays, seasonBefore } from './trees'
 import type { FruitTree, TreePlanting } from './types'
 
 function tree(id: string): FruitTree {
@@ -108,5 +108,13 @@ describe('seasonBefore', () => {
   it('wraps around the year', () => {
     expect(seasonBefore('spring')).toBe('winter')
     expect(seasonBefore('fall')).toBe('summer')
+  })
+})
+
+describe('dateAfter', () => {
+  it('turns days since planting into a calendar date', () => {
+    // Apricot planted Winter 1 pays off 149 days later: Spring 10 (of the year after next).
+    expect(dateAfter(planting('apricot'), 149)).toEqual({ season: 'spring', day: 10 })
+    expect(dateAfter(planting('apricot'), 0)).toEqual({ season: 'winter', day: 1 })
   })
 })

@@ -3,9 +3,10 @@
   import PixelIcon from './lib/PixelIcon.svelte'
   import SeasonTable from './lib/SeasonTable.svelte'
   import { FLOWER, LEAF, NOTEBOOK, SUN, TREE_PALETTES, TREE_ROWS, type PixelArt } from './lib/pixelArt'
-  import type { Season } from './lib/types'
+  import FruitTreeTable from './lib/FruitTreeTable.svelte'
+  import type { GrowingSeason } from './lib/types'
 
-  type View = Season | 'custom'
+  type View = GrowingSeason | 'custom'
 
   const views: { id: View; label: string; icon: PixelArt; accent: string }[] = [
     { id: 'spring', label: 'Spring', icon: FLOWER, accent: '#78c043' },
@@ -19,7 +20,7 @@
   // Trees follow the season tab; on "My tables" they stay summer green.
   let tree: PixelArt = $derived({
     rows: TREE_ROWS,
-    palette: TREE_PALETTES[activeView === 'spring' || activeView === 'fall' ? activeView : 'summer'],
+    palette: TREE_PALETTES[activeView === 'custom' ? 'summer' : activeView],
   })
 </script>
 
@@ -49,6 +50,7 @@
       <CustomTables />
     {:else}
       <SeasonTable season={activeView} />
+      <FruitTreeTable season={activeView} />
     {/if}
   </section>
 </main>

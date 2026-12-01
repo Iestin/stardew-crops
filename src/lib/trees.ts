@@ -1,10 +1,8 @@
-import { DAYS_PER_SEASON } from './calc'
+import { DAYS_PER_SEASON, SEASON_ORDER } from './calc'
 import type { FruitTree, Season, TreePlanting, TreeResult } from './types'
 
 export const DAYS_TO_MATURE = 28
 export const DAYS_PER_YEAR = 4 * DAYS_PER_SEASON
-
-const SEASON_ORDER: Season[] = ['spring', 'summer', 'fall', 'winter']
 
 /** Fruit gets better as the tree ages: silver after 1 year of fruiting age, gold after 2, iridium after 3. */
 const QUALITY_BY_AGE = [
@@ -33,7 +31,8 @@ export function fruitPrice(tree: FruitTree, daysMature: number, tiller: boolean)
  *
  * Days are counted on one running calendar: day 0 = Spring 1, day 28 = Summer 1, day 112 = next Spring 1.
  */
-function plantedOn(planting: TreePlanting): number {
+/** Running-calendar day of planting: Spring 1 = 0, Winter 28 = 111. */
+export function plantedOn(planting: TreePlanting): number {
   return SEASON_ORDER.indexOf(planting.plantSeason) * DAYS_PER_SEASON + (planting.plantDay - 1)
 }
 
@@ -93,4 +92,13 @@ export function paybackDays(planting: TreePlanting): number | null {
     if (payback === null && earned >= cost) payback = daysSincePlanting
   })
   return payback
+}
+
+/** Calendar date `daysSincePlanting` after planting, e.g. "Spring 10". */
+export function dateAfter(planting: TreePlanting, daysSincePlanting: number): { season: Season; day: number } {
+  const day = plantedOn(planting) + daysSincePlanting
+  return {
+    season: SEASON_ORDER[Math.floor(day / DAYS_PER_SEASON) % 4],
+    day: (day % DAYS_PER_SEASON) + 1,
+  }
 }

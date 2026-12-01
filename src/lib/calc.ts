@@ -1,11 +1,20 @@
-import type { Crop, Fertilizer, Modifiers, Planting, PlantingResult, Season, SeedSource } from './types'
+import type {
+  Crop,
+  Fertilizer,
+  GrowingSeason,
+  Modifiers,
+  Planting,
+  PlantingResult,
+  Season,
+  SeedSource,
+} from './types'
 
 export const DAYS_PER_SEASON = 28
 
-const SEASON_ORDER: Season[] = ['spring', 'summer', 'fall', 'winter']
+export const SEASON_ORDER: Season[] = ['spring', 'summer', 'fall', 'winter']
 
 /** No crops grow outdoors in winter. */
-export const GROWING_SEASONS: Season[] = ['spring', 'summer', 'fall']
+export const GROWING_SEASONS: GrowingSeason[] = ['spring', 'summer', 'fall']
 
 export const FERTILIZER_SPEED: Record<Fertilizer, number> = {
   none: 0,
