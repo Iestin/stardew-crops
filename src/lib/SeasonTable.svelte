@@ -2,7 +2,8 @@
   import { crops } from '../data/crops'
   import { calculate, DAYS_PER_SEASON, lastHarvestDay } from './calc'
   import { capitalize, gold } from './format'
-  import type { Crop, Modifiers, PlantingResult, Season } from './types'
+  import { SEED_SOURCE_LABELS } from './seedSources'
+  import type { Crop, Modifiers, PlantingResult, Season, SeedSource } from './types'
 
   let { season }: { season: Season } = $props()
 
@@ -13,12 +14,15 @@
   type Row = { crop: Crop; result: PlantingResult }
   type Column = { label: string; value: (row: Row) => number | string; money?: boolean }
 
+  // Chosen seed source per crop id; crops missing here use their default (first) source.
+  let chosenSources: Record<string, SeedSource> = $state({})
+
   const columns: Column[] = [
     { label: 'Crop', value: (row) => row.crop.name },
     { label: 'Growth', value: (row) => row.result.growthDays },
     { label: 'Regrowth', value: (row) => row.crop.regrowDays ?? '–' },
     { label: 'Harvests', value: (row) => row.result.harvests },
-    { label: 'Seed price', value: (row) => row.crop.seedPrice, money: true },
+    { label: 'Seed price', value: (row) => row.result.seedPrice, money: true },
     { label: 'Seeds', value: (row) => row.result.seedsBought },
     { label: 'Cost', value: (row) => row.result.cost, money: true },
     { label: 'Sell price', value: (row) => row.crop.sellPrice, money: true },
@@ -36,7 +40,14 @@
       .filter((crop) => crop.seasons.includes(season))
       .map((crop) => ({
         crop,
-        result: calculate({ crop, season, plantDay: 1, plots: PLOTS, modifiers: NO_MODIFIERS }),
+        result: calculate({
+          crop,
+          season,
+          plantDay: 1,
+          plots: PLOTS,
+          modifiers: NO_MODIFIERS,
+          seedSource: chosenSources[crop.id],
+        }),
       })),
   )
 
@@ -97,6 +108,21 @@
                 {#if row.crop.note}<small>{row.crop.note}</small>{/if}
                 {#if growsThrough(row.crop)}<small>{growsThrough(row.crop)}</small>{/if}
               </th>
+            {:else if column.label === 'Seed price' && row.crop.seedSources.length > 1}
+              <td class="number">
+                <select
+                  aria-label="Where {row.crop.name} seeds come from"
+                  value={chosenSources[row.crop.id] ?? row.crop.seedSources[0].source}
+                  onchange={(event) =>
+                    (chosenSources[row.crop.id] = event.currentTarget.value as SeedSource)}
+                >
+                  {#each row.crop.seedSources as option}
+                    <option value={option.source}>
+                      {gold(option.price)} · {SEED_SOURCE_LABELS[option.source]}
+                    </option>
+                  {/each}
+                </select>
+              </td>
             {:else}
               <td
                 class="number"
@@ -173,6 +199,15 @@
     display: block;
     font-weight: normal;
     color: var(--muted);
+  }
+
+  select {
+    font: inherit;
+    color: inherit;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 4px;
   }
 
   .gain {

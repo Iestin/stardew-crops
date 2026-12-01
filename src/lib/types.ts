@@ -1,6 +1,12 @@
 export type Season = 'spring' | 'summer' | 'fall' | 'winter'
 
-export type SeedSource = 'pierre' | 'joja' | 'oasis' | 'travelingCart' | 'eggFestival'
+export type SeedSource = 'pierre' | 'joja' | 'oasis' | 'travelingCart' | 'eggFestival' | 'found'
+
+export interface SeedOption {
+  source: SeedSource
+  /** Gold per seed; 0 for seeds found for free. */
+  price: number
+}
 
 export interface Crop {
   id: string
@@ -9,12 +15,12 @@ export interface Crop {
   growthDays: number
   /** Days between harvests after the first one; null if the crop dies on harvest. */
   regrowDays: number | null
-  seedPrice: number
+  /** Where seeds can come from. The first option is the default. */
+  seedSources: SeedOption[]
   /** Base (normal quality) sell price per item. */
   sellPrice: number
   /** Items per harvest, e.g. Blueberry gives 3. */
   yieldPerHarvest: number
-  seedSource: SeedSource
   note?: string
 }
 
@@ -35,10 +41,13 @@ export interface Planting {
   plantDay: number
   plots: number
   modifiers: Modifiers
+  /** Defaults to the crop's first seed source. */
+  seedSource?: SeedSource
 }
 
 export interface PlantingResult {
   growthDays: number
+  seedPrice: number
   harvests: number
   seedsBought: number
   itemsHarvested: number

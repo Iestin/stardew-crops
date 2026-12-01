@@ -70,6 +70,7 @@ describe('calculate', () => {
   it('works out parsnip margins on 10 plots', () => {
     expect(calculate(planting('parsnip'))).toEqual({
       growthDays: 4,
+      seedPrice: 20,
       harvests: 6,
       seedsBought: 60,
       itemsHarvested: 60,
@@ -93,6 +94,16 @@ describe('calculate', () => {
   it('charges one fertilizer bag per plot', () => {
     const modifiers: Modifiers = { ...NO_MODIFIERS, fertilizer: 'speedGro' }
     expect(calculate(planting('parsnip', { modifiers })).cost).toBe(90 * 20 + 10 * 100)
+  })
+
+  it('uses the chosen seed source price', () => {
+    expect(calculate(planting('coffee-bean')).seedPrice).toBe(2500)
+    expect(calculate(planting('coffee-bean', { seedSource: 'found' })).cost).toBe(0)
+    expect(calculate(planting('sunflower', { seedSource: 'joja' })).seedPrice).toBe(125)
+  })
+
+  it('falls back to the default source when the crop does not have the chosen one', () => {
+    expect(calculate(planting('parsnip', { seedSource: 'joja' })).seedPrice).toBe(20)
   })
 
   it('costs nothing when nothing can be harvested', () => {

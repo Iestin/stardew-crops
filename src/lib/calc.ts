@@ -1,4 +1,4 @@
-import type { Crop, Fertilizer, Modifiers, Planting, PlantingResult, Season } from './types'
+import type { Crop, Fertilizer, Modifiers, Planting, PlantingResult, Season, SeedSource } from './types'
 
 export const DAYS_PER_SEASON = 28
 
@@ -62,15 +62,22 @@ export function harvestCount(planting: Planting): number {
   return 1 + Math.floor((daysAvailable - days) / crop.regrowDays)
 }
 
+/** Price per seed from the chosen source, falling back to the crop's default (first) source. */
+export function seedPrice(crop: Crop, source?: SeedSource): number {
+  const option = crop.seedSources.find((o) => o.source === source) ?? crop.seedSources[0]
+  return option.price
+}
+
 export function calculate(planting: Planting): PlantingResult {
   const { crop, plots, modifiers } = planting
+  const pricePerSeed = seedPrice(crop, planting.seedSource)
   const harvests = harvestCount(planting)
 
   const seedsPerPlot = crop.regrowDays === null ? harvests : Math.min(harvests, 1)
   const seedsBought = seedsPerPlot * plots
   const fertilizerBags = harvests > 0 ? plots : 0
   // Fertilizer stays in the soil between replantings, so one bag per plot is enough.
-  const cost = seedsBought * crop.seedPrice + fertilizerBags * FERTILIZER_PRICE[modifiers.fertilizer]
+  const cost = seedsBought * pricePerSeed + fertilizerBags * FERTILIZER_PRICE[modifiers.fertilizer]
 
   const itemsHarvested = harvests * crop.yieldPerHarvest * plots
   // The game rounds the price down per item.
@@ -81,6 +88,7 @@ export function calculate(planting: Planting): PlantingResult {
 
   return {
     growthDays: growthDays(crop, modifiers),
+    seedPrice: pricePerSeed,
     harvests,
     seedsBought,
     itemsHarvested,
