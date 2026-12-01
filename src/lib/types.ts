@@ -70,12 +70,27 @@ export interface CustomRow {
   seedSource?: SeedSource
 }
 
+/** One fruit tree line in a custom table. */
+export interface CustomTreeRow {
+  id: string
+  treeId: string
+  /** Any season, winter included: saplings grow all year. */
+  plantSeason: Season
+  plantDay: number
+  trees: number
+  /** Greenhouse or Ginger Island: fruits every season. */
+  everySeason: boolean
+}
+
 export interface CustomTable {
   id: string
   name: string
   agriculturist: boolean
   tiller: boolean
   rows: CustomRow[]
+  treeRows: CustomTreeRow[]
+  /** How many years of fruit to count for the tree rows. */
+  treeYears: number
 }
 
 export interface FruitTree {

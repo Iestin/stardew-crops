@@ -5,7 +5,9 @@ Profit tables for every Stardew Valley crop, plus custom planting plans.
 **Live:** https://iestin.com/p/stardew-crops/
 
 - Season tables (Spring, Summer, Fall), sortable by any column
-- Custom tables: pick crops, plant days, plot counts, fertilizer, seed source and professions
+- Fruit trees per season: multi-year profit, first-season fruit, payback date, greenhouse option
+- Custom tables: crops (plant day, plots, fertilizer, seed source) and fruit trees
+  (plant date, count, greenhouse, years), with Agriculturist and Tiller
 - Everything is saved in your browser only; export/import a JSON file to back up or move devices
 
 ## Development

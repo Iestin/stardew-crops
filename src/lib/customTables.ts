@@ -1,19 +1,74 @@
 import { crops } from '../data/crops'
-import { DAYS_PER_SEASON, FERTILIZER_SPEED } from './calc'
-import type { Crop, CustomRow, CustomTable, Fertilizer, Planting } from './types'
+import { fruitTrees } from '../data/fruitTrees'
+import { DAYS_PER_SEASON, FERTILIZER_SPEED, SEASON_ORDER } from './calc'
+import { seasonBefore } from './trees'
+import type {
+  Crop,
+  CustomRow,
+  CustomTable,
+  CustomTreeRow,
+  Fertilizer,
+  FruitTree,
+  Planting,
+  Season,
+  TreePlanting,
+} from './types'
 
 export const STORAGE_KEY = 'stardew-crops/custom-tables'
 /** Bump this if the saved shape changes, so old saves can be migrated instead of misread. */
 const STORAGE_VERSION = 1
 
 export const MAX_PLOTS = 9999
+export const MAX_TREES = 999
+export const MAX_TREE_YEARS = 10
+const DEFAULT_TREE_YEARS = 3
 
 export function cropById(id: string): Crop | undefined {
   return crops.find((crop) => crop.id === id)
 }
 
+export function treeById(id: string): FruitTree | undefined {
+  return fruitTrees.find((tree) => tree.id === id)
+}
+
 export function newTable(name: string): CustomTable {
-  return { id: crypto.randomUUID(), name, agriculturist: false, tiller: false, rows: [] }
+  return {
+    id: crypto.randomUUID(),
+    name,
+    agriculturist: false,
+    tiller: false,
+    rows: [],
+    treeRows: [],
+    treeYears: DEFAULT_TREE_YEARS,
+  }
+}
+
+/** Starts on day 1 of the season before the tree's, which gives a full first season of fruit. */
+export function newTreeRow(treeId = fruitTrees[0].id): CustomTreeRow {
+  const tree = treeById(treeId) ?? fruitTrees[0]
+  return {
+    id: crypto.randomUUID(),
+    treeId: tree.id,
+    plantSeason: seasonBefore(tree.season),
+    plantDay: 1,
+    trees: 1,
+    everySeason: false,
+  }
+}
+
+/** Turns a saved tree row into the input `calculateTree` expects. Null if the tree no longer exists. */
+export function toTreePlanting(row: CustomTreeRow, table: CustomTable): TreePlanting | null {
+  const tree = treeById(row.treeId)
+  if (!tree) return null
+  return {
+    tree,
+    plantSeason: row.plantSeason,
+    plantDay: row.plantDay,
+    trees: row.trees,
+    everySeason: row.everySeason,
+    tiller: table.tiller,
+    years: table.treeYears,
+  }
 }
 
 export function newRow(season: CustomRow['season'] = 'spring'): CustomRow {
@@ -72,6 +127,12 @@ export function parseTables(json: string | null): CustomTable[] {
         agriculturist: table.agriculturist === true,
         tiller: table.tiller === true,
         rows: table.rows.filter(isObject).flatMap(parseRow),
+        // Saves from before fruit trees existed have no tree fields; they get the defaults.
+        treeRows: Array.isArray(table.treeRows) ? table.treeRows.filter(isObject).flatMap(parseTreeRow) : [],
+        treeYears:
+          typeof table.treeYears === 'number'
+            ? clampWhole(table.treeYears, 1, MAX_TREE_YEARS)
+            : DEFAULT_TREE_YEARS,
       },
     ]
   })
@@ -95,6 +156,23 @@ function parseRow(row: Record<string, unknown>): CustomRow[] {
   const source = crop.seedSources.find((option) => option.source === row.seedSource)
   if (source) parsed.seedSource = source.source
   return [parsed]
+}
+
+function parseTreeRow(row: Record<string, unknown>): CustomTreeRow[] {
+  const tree = typeof row.treeId === 'string' ? treeById(row.treeId) : undefined
+  if (!tree || typeof row.id !== 'string') return []
+  if (!SEASON_ORDER.includes(row.plantSeason as Season)) return []
+  if (typeof row.plantDay !== 'number' || typeof row.trees !== 'number') return []
+  return [
+    {
+      id: row.id,
+      treeId: tree.id,
+      plantSeason: row.plantSeason as Season,
+      plantDay: clampWhole(row.plantDay, 1, DAYS_PER_SEASON),
+      trees: clampWhole(row.trees, 1, MAX_TREES),
+      everySeason: row.everySeason === true,
+    },
+  ]
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {

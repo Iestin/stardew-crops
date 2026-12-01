@@ -5,6 +5,7 @@ import {
   mergeImported,
   newRow,
   newTable,
+  newTreeRow,
   parseTables,
   serializeTables,
 } from './customTables'
@@ -79,5 +80,39 @@ describe('importing', () => {
 
   it('names export files by date', () => {
     expect(exportFileName(new Date(2026, 10, 30))).toBe('stardew-crops-2026-11-30.json')
+  })
+})
+
+describe('fruit tree rows', () => {
+  it('start a season early so the first season is full', () => {
+    expect(newTreeRow('apple').plantSeason).toBe('summer')
+    expect(newTreeRow('apricot').plantSeason).toBe('winter')
+  })
+
+  it('round-trip, including winter planting and greenhouse', () => {
+    const table = sampleTable()
+    table.treeYears = 5
+    table.treeRows.push({ ...newTreeRow('cherry'), trees: 4, everySeason: true })
+    expect(parseTables(serializeTables([table]))).toEqual([table])
+  })
+
+  it('load old saves without tree fields', () => {
+    const { treeRows: _rows, treeYears: _years, ...oldTable } = sampleTable()
+    const [loaded] = parseTables(savedWith([oldTable]))
+    expect(loaded.treeRows).toEqual([])
+    expect(loaded.treeYears).toBe(3)
+  })
+
+  it('drop unknown trees and clamp numbers', () => {
+    const table = sampleTable()
+    table.treeYears = 50
+    table.treeRows = [
+      { ...newTreeRow('peach'), trees: 5000, plantDay: 0 },
+      { ...newTreeRow(), treeId: 'money-tree' },
+    ]
+    const [loaded] = parseTables(savedWith([table]))
+    expect(loaded.treeYears).toBe(10)
+    expect(loaded.treeRows).toHaveLength(1)
+    expect(loaded.treeRows[0]).toMatchObject({ trees: 999, plantDay: 1 })
   })
 })
