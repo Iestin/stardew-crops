@@ -101,6 +101,28 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+/**
+ * Adds imported tables after the existing ones. Never overwrites: if an imported table has the
+ * same id as one already here (importing the same backup twice), it gets a new id and is kept.
+ */
+export function mergeImported(existing: CustomTable[], imported: CustomTable[]): CustomTable[] {
+  const usedIds = new Set(existing.map((table) => table.id))
+  const added = imported.map((table) => {
+    const id = usedIds.has(table.id) ? crypto.randomUUID() : table.id
+    usedIds.add(id)
+    return { ...table, id }
+  })
+  return [...existing, ...added]
+}
+
+/** e.g. "stardew-crops-2026-11-30.json" */
+export function exportFileName(date: Date): string {
+  const yyyy = date.getFullYear()
+  const mm = String(date.getMonth() + 1).padStart(2, '0')
+  const dd = String(date.getDate()).padStart(2, '0')
+  return `stardew-crops-${yyyy}-${mm}-${dd}.json`
+}
+
 export function loadTables(): CustomTable[] {
   try {
     return parseTables(localStorage.getItem(STORAGE_KEY))

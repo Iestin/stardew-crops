@@ -1,6 +1,18 @@
 <script lang="ts">
   import CustomTableEditor from './CustomTableEditor.svelte'
-  import { loadTables, newRow, newTable, saveTables } from './customTables'
+  import {
+    exportFileName,
+    loadTables,
+    mergeImported,
+    newRow,
+    newTable,
+    parseTables,
+    saveTables,
+    serializeTables,
+  } from './customTables'
+
+  /** Real backups are a few KB; anything this big isn't one of ours. */
+  const MAX_IMPORT_BYTES = 1_000_000
 
   const saved = loadTables()
   let tables = $state(saved)
@@ -18,6 +30,40 @@
     selectedId = table.id
   }
 
+  let importMessage: { text: string; isError: boolean } | null = $state(null)
+
+  function exportTables() {
+    const blob = new Blob([serializeTables(tables)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    // A temporary <a download> link is the standard way to make the browser save a file.
+    const link = document.createElement('a')
+    link.href = url
+    link.download = exportFileName(new Date())
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  async function importTables(event: Event & { currentTarget: HTMLInputElement }) {
+    const input = event.currentTarget
+    const file = input.files?.[0]
+    input.value = '' // so picking the same file again still fires onchange
+    if (!file) return
+
+    if (file.size > MAX_IMPORT_BYTES) {
+      importMessage = { text: `${file.name} is too big to be a backup.`, isError: true }
+      return
+    }
+    const imported = parseTables(await file.text())
+    if (imported.length === 0) {
+      importMessage = { text: `No tables found in ${file.name}.`, isError: true }
+      return
+    }
+    tables = mergeImported(tables, imported)
+    selectedId = tables[tables.length - imported.length].id
+    const count = imported.length === 1 ? '1 table' : `${imported.length} tables`
+    importMessage = { text: `Imported ${count} from ${file.name}.`, isError: false }
+  }
+
   function deleteTable(id: string) {
     const table = tables.find((t) => t.id === id)
     if (!confirm(`Delete "${table?.name}"? This can't be undone.`)) return
@@ -33,7 +79,20 @@
     </button>
   {/each}
   <button class="new" onclick={addTable}>+ New table</button>
+
+  <div class="file-actions">
+    <button onclick={exportTables} disabled={tables.length === 0}>Export</button>
+    <!-- A styled label opens the hidden file picker, since file inputs can't be styled directly. -->
+    <label class="button">
+      Import
+      <input type="file" accept=".json,application/json" onchange={importTables} />
+    </label>
+  </div>
 </div>
+
+{#if importMessage}
+  <p class="message" class:error={importMessage.isError} role="status">{importMessage.text}</p>
+{/if}
 
 {#if selectedIndex >= 0}
   {#key selectedId}
@@ -54,7 +113,8 @@
     margin-bottom: 12px;
   }
 
-  button {
+  button,
+  .button {
     font: inherit;
     color: inherit;
     background: var(--surface);
@@ -72,6 +132,30 @@
 
   .new {
     border-style: dashed;
+  }
+
+  .file-actions {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .button input {
+    display: none;
+  }
+
+  .message {
+    margin: 0 0 12px;
+    color: var(--gain);
+  }
+
+  .message.error {
+    color: var(--loss);
   }
 
   .empty {

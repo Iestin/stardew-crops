@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { clampWhole, newRow, newTable, parseTables, serializeTables } from './customTables'
+import {
+  clampWhole,
+  exportFileName,
+  mergeImported,
+  newRow,
+  newTable,
+  parseTables,
+  serializeTables,
+} from './customTables'
 import type { CustomTable } from './types'
 
 function sampleTable(): CustomTable {
@@ -50,5 +58,26 @@ describe('clampWhole', () => {
     expect(clampWhole(3.6, 1, 28)).toBe(4)
     expect(clampWhole(99, 1, 28)).toBe(28)
     expect(clampWhole(Number.NaN, 1, 28)).toBe(1)
+  })
+})
+
+describe('importing', () => {
+  it('adds imported tables after the existing ones', () => {
+    const existing = [sampleTable()]
+    const imported = [newTable('From phone')]
+    const merged = mergeImported(existing, imported)
+    expect(merged.map((t) => t.name)).toEqual(['Year 1', 'From phone'])
+  })
+
+  it('keeps both copies when the same backup is imported twice', () => {
+    const existing = [sampleTable()]
+    const merged = mergeImported(existing, structuredClone(existing))
+    expect(merged).toHaveLength(2)
+    expect(merged[0].id).not.toBe(merged[1].id)
+    expect(merged[1].rows).toEqual(existing[0].rows)
+  })
+
+  it('names export files by date', () => {
+    expect(exportFileName(new Date(2026, 10, 30))).toBe('stardew-crops-2026-11-30.json')
   })
 })
